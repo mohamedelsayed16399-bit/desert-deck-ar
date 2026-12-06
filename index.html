@@ -11,7 +11,7 @@ body{background:radial-gradient(ellipse at 50% 0,#4a2f12,#1a1008 70%)}
 #bar{display:flex;gap:8px;align-items:center;padding:8px 2px;font-weight:700;font-size:14px;flex-wrap:wrap}
 #bar span{background:#2e1d0c;border:1px solid #6b4a1e;border-radius:999px;padding:4px 10px}#rel{display:flex;gap:2px;flex:1}#rel i{font-style:normal;font-size:18px}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-.sm{background:#3a2610;border:1px solid #8a5f26;border-radius:10px;padding:5px 10px;font-size:13px}
+.sm{background:#3a2610;border:1px solid #8a5f26;border-radius:10px;padding:5px 10px;font-size:13px;min-height:44px;min-width:44px}
 .big{background:linear-gradient(135deg,#d97706,#b45309);border-radius:14px;padding:13px 24px;font-weight:800;font-size:16px;margin:6px;min-width:200px;box-shadow:0 3px 0 #6b3a06}.big.alt{background:#3a2610;border:1px solid #8a5f26;box-shadow:none}.big:active{transform:translateY(2px)}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;overflow:auto}
 .logo{font-size:64px}h1{margin:4px 0;font-size:34px;color:#fbbf24}h2{margin:6px 0;color:#fbbf24}.sub{color:#d6c39a;font-size:14px;line-height:1.7;max-width:340px}
@@ -56,6 +56,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .field.f3 .art{filter:drop-shadow(0 0 6px #dc2626aa)}
 </style></head><body><div id="scr"></div><div id="toast"></div>
 <script>
+const safeLS=(()=>{const mem={};let real=null;try{real=window.localStorage;real.setItem('__t','1');real.removeItem('__t');}catch(e){real=null;}
+return{getItem(k){try{return real?real.getItem(k):(k in mem?mem[k]:null)}catch(e){return k in mem?mem[k]:null}},
+setItem(k,v){try{if(real)real.setItem(k,String(v));else mem[k]=String(v)}catch(e){mem[k]=String(v)}},
+removeItem(k){try{if(real)real.removeItem(k)}catch(e){}delete mem[k]},
+get length(){try{return real?real.length:Object.keys(mem).length}catch(e){return Object.keys(mem).length}},
+key(i){try{return real?real.key(i):(Object.keys(mem)[i]||null)}catch(e){return Object.keys(mem)[i]||null}}};})();
 // ---- drawn art (inline SVG)
 const SV=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
 const EYE=(x,y,c='#fde047')=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="3" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.4" fill="#111"/>`;
@@ -147,28 +153,28 @@ const PLAN=[['B'],['B','?'],['B','S'],['E','B'],['R','?'],['B','B'],['E','S'],['
 const NODE={B:['⚔️','معركة'],E:['💀','نخبة'],R:['🔥','معسكر'],S:['🛒','سوق'],'?':['❓','حدث'],X:['🐉','الزعيم']};
 // ---- state
 let G=null,C=null,sel=null;
-const save=()=>{try{localStorage.setItem('dd_run',JSON.stringify(G))}catch(e){}};
-let meta={wins:0,best:0,runs:0};try{meta=Object.assign(meta,JSON.parse(localStorage.getItem('dd_meta')||'{}'))}catch(e){}
-const saveMeta=()=>{try{localStorage.setItem('dd_meta',JSON.stringify(meta))}catch(e){}};
+const save=()=>{try{safeLS.setItem('dd_run',JSON.stringify(G))}catch(e){}};
+let meta={wins:0,best:0,runs:0};try{meta=Object.assign(meta,JSON.parse(safeLS.getItem('dd_meta')||'{}'))}catch(e){}
+const saveMeta=()=>{try{safeLS.setItem('dd_meta',JSON.stringify(meta))}catch(e){}};
 const DF=[['سهل',90,.8],['عادي',75,.9],['صعب',65,1.1]];
 function newRun(){const df=meta.df==null?1:meta.df;G={df,hp:DF[df][1],max:DF[df][1],gold:60,deck:startDeck(),relics:[],floor:0,plan:PLAN.map(p=>p.slice()),cleared:0,rm:0};C=null;save();showMap()}
 // ---- audio
-let AC=null,mute=localStorage.getItem('dd_mute')==='1';
+let AC=null,mute=safeLS.getItem('dd_mute')==='1';
 function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
 function beep(f,d,tp,v,f2){if(mute||!AC||FAST)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=tp||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 // ---- ui helpers
 const scr=()=>$('scr');
 function topBar(){return `<div id="bar"><span>❤️ ${G.hp}/${G.max}</span><span>🪙 ${G.gold}</span><span>🏛️ ${G.floor}/10</span><span id="rel">${G.relics.map(r=>`<i title="${RELICS[r][1]}">${RELICS[r][0]}</i>`).join('')}</span><button id="mb" class="sm">${mute?'🔇':'🔊'}</button></div>`}
-function bindTop(){const b=$('mb');if(b)b.onclick=()=>{mute=!mute;localStorage.setItem('dd_mute',mute?'1':'0');b.textContent=mute?'🔇':'🔊'}}
+function bindTop(){const b=$('mb');if(b)b.onclick=()=>{mute=!mute;safeLS.setItem('dd_mute',mute?'1':'0');b.textContent=mute?'🔇':'🔊'}}
 function cardHTML(c,o={}){const d=CARDS[c.id],v=cv(c);return `<div class="card t${d.t}${c.u?' up':''}${o.dis?' dis':''}${o.sel?' sel':''}" data-i="${o.i}"><b class="cc">${d.c}</b><div class="cn">${d.n}${c.u?'+':''}</div><div class="ce">${cardArt(c.id)}</div><div class="cd">${d.d(v)}</div></div>`}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 // ---- menu
-function showMenu(){let has=false;try{has=!!localStorage.getItem('dd_run')}catch(e){}
+function showMenu(){let has=false;try{has=!!safeLS.getItem('dd_run')}catch(e){}
  scr().innerHTML=`<div class="center"><div class="logo"><svg viewBox="0 0 44 46"><circle cx="22" cy="14" r="10" fill="none" stroke="#fbbf24" stroke-width="4"/><path d="M22 24 V44 M11 31 H33" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg></div><h1>كروت الصحرا</h1><p class="sub">لعبة كروت روجلايك: ابني دِك، واهزم الحراس والنخبة، وواجه أبوفيس في آخر المعبد. لو مت بتبدأ من الأول!</p>
  <div class="mm">🏆 انتصارات: ${meta.wins} &nbsp; 🏛️ أبعد طابق: ${meta.best} &nbsp; 🎮 محاولات: ${meta.runs}</div>
  <button class="big alt" id="dfb">الصعوبة: ${DF[meta.df==null?1:meta.df][0]}</button>${has?'<button class="big" id="cont">كمّل الرحلة ▶</button>':''}<button class="big ${has?'alt':''}" id="newr">رحلة جديدة</button><button class="big alt" id="how">إزاي تلعب؟</button></div>`;
  $('newr').onclick=()=>{au();if(has&&!confirm('الرحلة القديمة هتتمسح. متأكد؟'))return;meta.runs++;saveMeta();newRun()};
- if(has)$('cont').onclick=()=>{au();try{G=JSON.parse(localStorage.getItem('dd_run'));}catch(e){return newRun()}showMap()};
+ if(has)$('cont').onclick=()=>{au();try{G=JSON.parse(safeLS.getItem('dd_run'));}catch(e){return newRun()}showMap()};
  $('how').onclick=showHow;$('dfb').onclick=()=>{meta.df=((meta.df==null?1:meta.df)+1)%3;saveMeta();showMenu()}}
 function showHow(){scr().innerHTML=`<div class="center"><h1 style="font-size:26px">إزاي تلعب</h1><div class="how">• كل دور معاك طاقة 3 وبتسحب 5 كروت.<br>• اضغط على كارت وبعدين على العدو لو بيحتاج هدف.<br>• الأيقونة فوق العدو بتقولك هيعمل إيه الدور الجاي: ⚔️ هجوم، 🛡️ درع، ⬆️ قوة، ☠️ إضعاف.<br>• الدرع بيمتص الضرر ويتصفّر كل دور.<br>• بعد كل معركة اختار كارت جديد، وفي المعسكر 🔥 اشفي أو طوّر كارت، وفي السوق 🛒 اشتري.<br>• 10 طوابق وآخرها أبوفيس 🐉.</div><button class="big" id="bk">فهمت</button></div>`;$('bk').onclick=showMenu}
 // ---- map
@@ -245,10 +251,10 @@ function showReward(gold,elite){const pool=elite?RARE.concat(COMMON.slice(0,4)):
  $('skip').onclick=()=>nextFloor();
  if(relic)$('rlb').onclick=()=>{addRelic(relic);$('rl').remove()}}
 function addRelic(r){G.relics.push(r);if(r==='ring'){G.max+=20;G.hp+=20}if(r==='purse')G.gold+=60;toast(RELICS[r][1]);save();bindTop()}
-function die(){C=null;try{localStorage.removeItem('dd_run')}catch(e){}if(G.floor>meta.best){meta.best=G.floor;saveMeta()}
+function die(){C=null;try{safeLS.removeItem('dd_run')}catch(e){}if(G.floor>meta.best){meta.best=G.floor;saveMeta()}
  scr().innerHTML=`<div class="center"><div class="logo">💀</div><h1>سقطت في الطابق ${G.floor+1}</h1><p class="sub">دِكك فيه ${G.deck.length} كارت، ومعاك ${G.relics.length} أثر. جرب تاني بدِك مختلف!</p><button class="big" id="again">رحلة جديدة</button><button class="big alt" id="mn">القايمة</button></div>`;
  $('again').onclick=()=>{meta.runs++;saveMeta();newRun()};$('mn').onclick=showMenu}
-function win(){meta.wins++;meta.best=10;saveMeta();try{localStorage.removeItem('dd_run')}catch(e){}
+function win(){meta.wins++;meta.best=10;saveMeta();try{safeLS.removeItem('dd_run')}catch(e){}
  scr().innerHTML=`<div class="center"><div class="logo">👑</div><h1>هزمت أبوفيس!</h1><p class="sub">خلصت المعبد بدِك فيه ${G.deck.length} كارت وبـ ${G.hp} صحة. انتصارات: ${meta.wins}</p><button class="big" id="again">رحلة جديدة</button><button class="big alt" id="mn">القايمة</button></div>`;
  $('again').onclick=()=>{meta.runs++;saveMeta();newRun()};$('mn').onclick=showMenu}
 // ---- rest / shop / event
@@ -280,12 +286,14 @@ showMenu();
 </script>
 <!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
- <button onclick="museExportLS()">تصدير البيانات</button>
- <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+ <button onclick="museExportLS()" style="min-height:44px;padding:10px 18px">تصدير البيانات</button>
+ <label style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
-function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museLS(){try{if(typeof safeLS!=='undefined'&&safeLS)return safeLS;}catch(e){}try{return window.localStorage;}catch(e){return null;}}
+function museToast(m){try{if(typeof toast==='function'){toast(m);return;}}catch(e){}var t=document.getElementById('toast');if(t){t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1800);}}
+function museExportLS(){var d={};try{var ls=museLS();if(!ls)throw 0;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k)d[k]=ls.getItem(k);}}catch(e){museToast('التخزين غير متاح');return;}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;var ls=museLS();if(!ls)throw 0;Object.keys(d).forEach(function(k){ls.setItem(k,String(d[k]));});location.reload();}catch(e){museToast('ملف غير صالح');}};r.readAsText(f);}
 </script>
 
 <script>
