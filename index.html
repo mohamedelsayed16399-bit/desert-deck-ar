@@ -120,9 +120,12 @@ plague:{n:'وباء الجراد',c:2,t:'a',v:[4],u:[6],d:v=>`سمم الكل ${
 khop:{n:'خوبش الملك',c:1,t:'a',tg:1,v:[7,1],u:[10,2],d:v=>`اضرب ${v[0]} + إضعاف ${v[1]}`,f:(g,t,v)=>{g.hit(t,v[0]);g.st(t,'weak',v[1])}},
 bast:{n:'حدس باستت',c:1,t:'s',v:[6,2],u:[9,2],d:v=>`درع ${v[0]} واسحب ${v[1]}`,f:(g,t,v)=>{g.blk(v[0]);g.draw(v[1])}},
 ra:{n:'غضب رع',c:3,t:'a',v:[22],u:[30],d:v=>`اضرب الكل ${v[0]}`,f:(g,t,v)=>g.hitAll(v[0])},
+oasis:{n:'واحة الشفاء',c:1,t:'s',x:1,v:[5,5],u:[8,8],d:v=>`اشفِ ${v[0]} ودرع ${v[1]} (يختفي)`,f:(g,t,v)=>{g.heal(v[0]);g.blk(v[1])}},
+scarab:{n:'خنفساء الحظ',c:0,t:'s',v:[1,1],u:[1,2],d:v=>`+${v[0]} طاقة، اسحب ${v[1]}`,f:(g,t,v)=>{g.en(v[0]);g.draw(v[1])}},
+anubis:{n:'محاكمة أنوبيس',c:2,t:'a',tg:1,v:[11,2],u:[15,3],d:v=>`اضرب ${v[0]} + ضعف ${v[1]}`,f:(g,t,v)=>{g.hit(t,v[0]);g.st(t,'vul',v[1])}}
 };
-const RARE=['heavy','upper','breath','pharaoh','inflame','poison','ward','slam','fury','plague','ra'];
-const COMMON=['cleave','pommel','shrug','twin','iron','adren','sneak','sand','offer','disarm','renew','strike','defend','mirror','khop','bast'];
+const RARE=['heavy','upper','breath','pharaoh','inflame','poison','ward','slam','fury','plague','ra','anubis'];
+const COMMON=['cleave','pommel','shrug','twin','iron','adren','sneak','sand','offer','disarm','renew','strike','defend','mirror','khop','bast','oasis','scarab'];
 const startDeck=()=>['strike','strike','strike','strike','strike','defend','defend','defend','defend','bash'].map(id=>({id,u:0}));
 const cv=(c)=>c.u?CARDS[c.id].u:CARDS[c.id].v;
 const RELICS={ankh:['🏺','أنخ','اشفِ 6 بعد كل معركة'],scarab:['🪲','سكاراب الحظ','ابدأ كل معركة بـ 6 درع'],horus:['👁️','عين حورس','اسحب كارت زيادة كل دور'],ring:['💍','خاتم الدم','+20 صحة قصوى'],sun:['☀️','قرص الشمس','+1 طاقة كل دور'],papyrus:['📜','بردية الحكمة','ابدأ كل معركة بـ +1 قوة'],fang:['🐍','ناب الكوبرا','ابدأ كل معركة والأعداء مسممين 3'],purse:['👛','كيس الذهب','+60 دهب']};

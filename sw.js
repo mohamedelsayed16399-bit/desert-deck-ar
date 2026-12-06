@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0259 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
-// المشروع: desert-deck-ar | الكاش: desert-deck-ar-v2 | CORE من لقطة المصدر الحقيقي (sources/desert-deck-ar/) فقط
-const CACHE = 'desert-deck-ar-v2';
+// المشروع: desert-deck-ar | الكاش: desert-deck-ar-v3 | CORE من لقطة المصدر الحقيقي (sources/desert-deck-ar/) فقط
+const CACHE = 'desert-deck-ar-v3';
 const CORE = ['./', './index.html', './README.md'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
