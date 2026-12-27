@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0259 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: desert-deck-ar | الكاش: desert-deck-ar-v3 | CORE من لقطة المصدر الحقيقي (sources/desert-deck-ar/) فقط
-const CACHE = 'desert-deck-ar-v7';
+const CACHE = 'desert-deck-ar-v7-60f96878';
 const PREFIX = 'desert-deck-ar-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ['./', './index.html', './README.md'];
